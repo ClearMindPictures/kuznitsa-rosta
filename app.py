@@ -80,12 +80,13 @@ def get_state():
         ).fetchall()
 
     choices = [r["choice"] for r in rows]
-    current_choice = choices[0] if choices else None
+    current_choice = choices[0] if choices else ""
 
     return jsonify(
         {
             "status": "ok",
             "user_id": user_id,
+            "user": {"id": user_id},
             "current_choice": current_choice,
             "choice": current_choice,
             "history": choices,
@@ -107,7 +108,7 @@ def api_start():
     user_id = _extract_user_id(data)
 
     if not choice:
-        choice = "default_start"
+        choice = "word"
 
     with get_db() as conn:
         cur = conn.execute(
@@ -122,8 +123,10 @@ def api_start():
             "status": "ok",
             "id": choice_id,
             "user_id": user_id,
+            "user": {"id": user_id},
             "choice": choice,
             "current_choice": choice,
+            "history": [choice],
         }
     ), 200
 
